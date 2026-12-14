@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phantom Thief Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Arsenal:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,700;0,900;1,900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --p5-red: #E60012;
+      --p5-dark-red: #8A000A;
+      --p5-black: #0A0A0A;
+      --p5-white: #F8F8F8;
+      --p5-yellow: #FFE600;
+      --p5-gray: #1C1C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--p5-black);
+      color: var(--p5-white);
+      font-family: 'Arsenal', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Fullscreen Hold Up Entrance Overlay (Black Backing -> Instant Cut to Portfolio) */
+    #entranceOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: all;
+      background-color: #0A0A0A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #chromaCanvas {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .p5-star-bg {
+      background-color: #0D0D0D;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(230, 0, 18, 0.14) 0%, transparent 45%),
+        repeating-linear-gradient(-25deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 14px);
+    }
+
+    .p5-halftone {
+      background-image: radial-gradient(#000000 1.5px, transparent 1.5px);
+      background-size: 8px 8px;
+    }
+
+    .ransom-word {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      user-select: none;
+    }
+
+    .ransom-char {
+      display: inline-block;
+      padding: 0.08em 0.24em;
+      line-height: 0.95;
+      font-weight: 900;
+      text-transform: uppercase;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ransom-char:hover {
+      transform: scale(1.18) rotate(0deg) !important;
+      z-index: 10;
+    }
+
+    .clip-jagged-box {
+      clip-path: polygon(1% 3%, 99% 0%, 98% 97%, 0% 100%);
+    }
+
+    .clip-slash-card {
+      clip-path: polygon(0 4%, 100% 0, 97% 96%, 2% 100%);
+    }
+
+    .p5-nav-btn {
+      position: relative;
+      display: inline-block;
+      font-family: 'Archivo Black', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      color: var(--p5-white);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .p5-nav-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--p5-red);
+      z-index: -1;
+      transform: skewX(-14deg) scale(0.85);
+      opacity: 0;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p5-nav-btn:hover,
+    .p5-nav-btn.active {
+      color: var(--p5-white);
+      transform: translateX(4px) rotate(-2deg);
+    }
+
+    .p5-nav-btn:hover::before,
+    .p5-nav-btn.active::before {
+      opacity: 1;
+      transform: skewX(-14deg) scale(1.05);
+      box-shadow: 4px 4px 0px #000, 6px 6px 0px #FFF;
+    }
+
+    .joker-frame {
+      position: relative;
+      background: var(--p5-black);
+      border: 6px solid var(--p5-white);
+      box-shadow: 14px 14px 0px var(--p5-red), -8px -8px 0px var(--p5-black);
+      transform: rotate(-2deg);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .joker-frame:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    @keyframes slashIn {
+      0% {
+        transform: translateX(-120%) skewX(-20deg);
+        opacity: 0;
+      }
+
+      60% {
+        transform: translateX(4%) skewX(-20deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(0%) skewX(-20deg);
+        opacity: 1;
+      }
+    }
+
+    .animate-slash {
+      animation: slashIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0A0A0A;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #E60012;
+      border: 2px solid #0A0A0A;
+    }
+  </style>
+</head>
+
+<body class="p5-star-bg selection:bg-[#E60012] selection:text-white">
+
+  <!-- FULLSCREEN GREEN SCREEN ENTRANCE OVERLAY (REAL-TIME CHROMA KEY) -->
+  <div id="entranceOverlay">
+    <!-- Hidden source video with both MP4 & MOV sources for cross-browser compatibility -->
+    <video id="entranceVideo" src="assets/videos/entrance-holdup.mov" muted playsinline preload="auto"
+      class="hidden"></video>
+
+    <!-- Transparent Canvas rendering keyed frames directly over the portfolio -->
+    <canvas id="chromaCanvas"></canvas>
+
+    <!-- Unmute / Sound & Skip Controls -->
+    <div class="fixed bottom-6 right-6 z-[10000] flex items-center gap-3">
+      <button id="unmuteBtn" onclick="toggleEntranceSound()"
+        class="bg-[#FFE600] text-black font-['Archivo_Black'] text-xs px-4 py-2 border-2 border-black uppercase tracking-wider transform -skew-x-12 shadow-[4px_4px_0px_#000] hover:bg-white cursor-pointer">
+        🔊 ENABLE AUDIO
+      </button>
+      <button onclick="finishEntrance()"
+        class="bg-black/90 text-white font-['Archivo_Black'] text-xs px-4 py-2 border-2 border-white uppercase tracking-wider transform -skew-x-12 shadow-[4px_4px_0px_#E60012] hover:bg-[#E60012] cursor-pointer">
+        SKIP INTRO ⏭
+      </button>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION COMMAND BAR -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#0A0A0A]/95 border-b-4 border-[#E60012] backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div
+          class="w-11 h-11 bg-[#E60012] border-2 border-white flex items-center justify-center transform -rotate-6 group-hover:rotate-0 transition-transform shadow-[3px_3px_0px_#FFF]">
+          <svg viewBox="0 0 64 64" class="w-8 h-8 fill-white">
+            <path d="M8 22 C20 30, 44 30, 56 22 L50 42 C38 38, 26 38, 14 42 Z" />
+            <ellipse cx="22" cy="31" rx="6" ry="3.5" fill="#0A0A0A" />
+            <ellipse cx="42" cy="31" rx="6" ry="3.5" fill="#0A0A0A" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs font-bold tracking-widest text-[#FFE600] uppercase">PHANTOM THIEVES // 00</div>
+          <div class="font-['Archivo_Black'] text-xl tracking-wider text-white leading-none">JOKER.DEV</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-2 lg:gap-4 text-sm">
+        <a href="#profile" class="p5-nav-btn active">STATUS</a>
+        <a href="#persona" class="p5-nav-btn">PERSONA</a>
+        <a href="#skills" class="p5-nav-btn">SKILLS</a>
+        <a href="#missions" class="p5-nav-btn">MISSIONS</a>
+        <button onclick="replayEntrance()"
+          class="bg-[#1C1C1C] text-[#FFE600] font-['Archivo_Black'] px-3 py-2 text-xs uppercase tracking-wider border-2 border-white/50 transform -skew-x-12 hover:border-white cursor-pointer"
+          title="Putar ulang animasi entrance">
+          ▶ REPLAY INTRO
+        </button>
+        <button onclick="triggerCallingCard()"
+          class="ml-1 bg-[#FFE600] text-black font-['Archivo_Black'] px-4 py-2 text-xs uppercase tracking-wider border-2 border-white transform -skew-x-12 hover:bg-[#E60012] hover:text-white transition-colors shadow-[4px_4px_0px_#E60012] cursor-pointer">
+          SEND CALLING CARD
+        </button>
+      </nav>
+
+      <button id="mobileMenuBtn"
+        class="md:hidden bg-[#E60012] text-white font-['Archivo_Black'] px-3 py-1.5 border-2 border-white text-xs tracking-wider transform -skew-x-12">
+        MENU
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden bg-[#0A0A0A] border-t-2 border-white px-4 py-4 flex flex-col gap-2">
+      <a href="#profile" class="p5-nav-btn" onclick="toggleMobileMenu()">STATUS // PROFIL</a>
+      <a href="#persona" class="p5-nav-btn" onclick="toggleMobileMenu()">PERSONA // ARSÈNE</a>
+      <a href="#skills" class="p5-nav-btn" onclick="toggleMobileMenu()">SKILLS // KEAHLIAN</a>
+      <a href="#missions" class="p5-nav-btn" onclick="toggleMobileMenu()">MISSIONS // PROYEK</a>
+      <button onclick="toggleMobileMenu(); replayEntrance();" class="p5-nav-btn text-left text-[#FFE600]">▶ REPLAY
+        INTRO</button>
+      <button onclick="toggleMobileMenu(); triggerCallingCard();"
+        class="mt-2 bg-[#FFE600] text-black font-['Archivo_Black'] py-2 text-center uppercase border-2 border-white">
+        SEND CALLING CARD
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO / PROTAGONIST SECTION -->
+  <section id="top" class="relative pt-28 pb-20 md:pt-36 md:pb-28 overflow-hidden border-b-8 border-white">
+    <div class="absolute inset-0 pointer-events-none">
+      <div
+        class="absolute -top-20 -right-24 w-[65%] h-[140%] bg-[#E60012] transform -rotate-12 border-l-8 border-white">
+      </div>
+      <div class="absolute top-12 right-8 w-72 h-72 p5-halftone opacity-35"></div>
+      <div
+        class="absolute bottom-4 left-4 font-['Anton'] text-[7rem] md:text-[13rem] text-white/[0.04] leading-none select-none pointer-events-none">
+        PROTAGONIST
+      </div>
+    </div>
+
+    <div id="profile"
+      class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+      <div class="lg:col-span-6 space-y-6">
+        <div
+          class="inline-flex items-center gap-2 bg-black border-2 border-white px-3 py-1 transform -rotate-2 shadow-[4px_4px_0px_#E60012]">
+          <span class="w-2.5 h-2.5 bg-[#FFE600] inline-block animate-ping"></span>
+          <span class="text-xs font-bold tracking-widest uppercase text-white">TOKYO // SHIBUYA - LEBLANC ATTIC</span>
+        </div>
+
+        <div>
+          <div id="ransom-hero-sub" class="mb-2"></div>
+          <h1 id="hero-name-title"
+            class="text-5xl sm:text-6xl md:text-7xl font-['Archivo_Black'] uppercase tracking-tight leading-none text-white drop-shadow-[5px_5px_0px_#000]">
+            JOKER
+          </h1>
+          <p id="hero-alias-badge"
+            class="mt-2 inline-block bg-white text-black font-['Archivo_Black'] px-3 py-1 text-sm uppercase tracking-wider transform skew-x-[-12deg]">
+            CODENAME: JOKER // LEADER OF PHANTOM THIEVES
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <button id="changeFormBtn" onclick="toggleIdentityMode()"
+            class="group relative bg-black text-white border-3 border-white px-5 py-2.5 font-['Archivo_Black'] text-sm uppercase tracking-wider transform -rotate-2 hover:bg-[#FFE600] hover:text-black transition-all shadow-[5px_5px_0px_#000] cursor-pointer flex items-center gap-2">
+            <span>CHANGE FORM</span>
+            <span class="text-[#E60012] group-hover:text-black text-lg">⇄</span>
+          </button>
+          <span id="formIndicator"
+            class="text-xs font-bold uppercase tracking-widest bg-[#E60012] border border-white px-3 py-1.5">
+            ACTIVE: METAVERSE ATTIRE
+          </span>
+        </div>
+
+        <div class="relative">
+          <div
+            class="absolute -top-3 right-6 z-10 bg-[#E60012] text-white font-['Archivo_Black'] text-xs px-3 py-0.5 border border-white uppercase shadow-[3px_3px_0px_#000]">
+            DOSSIER // FILE 01
+          </div>
+          <div class="drop-shadow-[10px_10px_0px_#000]">
+            <div class="bg-[#0A0A0A] border-4 border-white p-6 clip-jagged-box">
+              <p id="hero-bio-text" class="text-base sm:text-lg leading-relaxed text-gray-100 font-normal">
+                Pemimpin dari <strong class="text-[#FFE600]">Phantom Thieves of Hearts</strong> sekaligus arsitek solusi
+                digital berdaya dobrak tinggi. Tampak tenang dan penuh perhitungan di dunia nyata, namun berubah menjadi
+                ahli strategi tak terhentikan begitu memasuki Metaverse untuk merombak sistem yang korup dan membangun
+                pengalaman pengguna yang ikonik.
+              </p>
+              <div class="mt-5 pt-4 border-t-2 border-dashed border-white/25 grid grid-cols-3 gap-3 text-center">
+                <div class="bg-[#181818] p-2 border border-white/20">
+                  <div class="text-[11px] text-gray-400 uppercase font-bold">ARCANA</div>
+                  <div class="font-['Archivo_Black'] text-sm sm:text-base text-[#FFE600]">0 - THE FOOL</div>
+                </div>
+                <div class="bg-[#181818] p-2 border border-white/20">
+                  <div class="text-[11px] text-gray-400 uppercase font-bold">WEAPON</div>
+                  <div id="hero-weapon" class="font-['Archivo_Black'] text-sm sm:text-base text-white">DAGGER &amp; GUN
+                  </div>
+                </div>
+                <div class="bg-[#181818] p-2 border border-white/20">
+                  <div class="text-[11px] text-gray-400 uppercase font-bold">SPECIALTY</div>
+                  <div class="font-['Archivo_Black'] text-sm sm:text-base text-[#E60012]">WILD CARD</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a href="#missions"
+            class="bg-white text-black font-['Archivo_Black'] px-6 py-3.5 uppercase tracking-wider border-4 border-black shadow-[6px_6px_0px_#000] hover:bg-[#FFE600] transition-transform hover:-translate-y-1">
+            INFILTRATE PROJECTS →
+          </a>
+          <button onclick="triggerCallingCard()"
+            class="bg-[#0A0A0A] text-white font-['Archivo_Black'] px-6 py-3.5 uppercase tracking-wider border-4 border-white shadow-[6px_6px_0px_#E60012] hover:bg-[#E60012] transition-transform hover:-translate-y-1 cursor-pointer">
+            TAKE YOUR HEART
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 flex justify-center">
+        <div class="relative w-full max-w-lg">
+          <div
+            class="absolute -top-6 -right-4 z-20 bg-[#FFE600] text-black font-['Archivo_Black'] px-4 py-2 border-4 border-black transform rotate-6 shadow-[4px_4px_0px_#FFF] text-sm">
+            ★ TAKE YOUR HEART!
+          </div>
+
+          <div
+            class="joker-frame overflow-hidden bg-[#0A0A0A] aspect-[16/10] flex items-center justify-center relative group">
+            <video id="jokerProfileVideo" src="assets/videos/joker-allout-profile.mp4"
+              poster="assets/images/Joker-Persona-5-feature.jpg" muted playsinline preload="auto"
+              class="w-full h-full object-cover object-center"></video>
+
+            <!-- Top-left Replay & Audio mini controls on the Profile Video Card -->
+            <div
+              class="absolute top-3 left-3 z-20 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+              <button onclick="replayProfileVideo()"
+                class="bg-black/90 text-[#FFE600] font-['Archivo_Black'] text-[10px] px-2.5 py-1 border border-white uppercase tracking-wider hover:bg-[#E60012] hover:text-white transition-colors cursor-pointer"
+                title="Putar ulang animasi All-Out Attack">
+                ↻ REPLAY
+              </button>
+              <button id="profileSoundBtn" onclick="toggleProfileVideoSound()"
+                class="bg-black/90 text-white font-['Archivo_Black'] text-[10px] px-2 py-1 border border-white uppercase hover:bg-[#FFE600] hover:text-black transition-colors cursor-pointer"
+                title="Suara video profil">
+                🔇
+              </button>
+            </div>
+
+            <div
+              class="absolute bottom-3 left-3 z-20 bg-black/90 border-2 border-white px-3 py-1 transform -rotate-2 pointer-events-none">
+              <span class="text-xs font-bold text-[#FFE600] block">ARCANA // 0 - THE FOOL</span>
+              <span id="imageCaptionText" class="font-['Archivo_Black'] text-sm text-white uppercase">PHANTOM THIEF
+                LEADER</span>
+            </div>
+          </div>
+
+          <div
+            class="absolute -bottom-6 right-2 z-20 bg-black border-3 border-white px-5 py-2.5 transform -rotate-3 shadow-[6px_6px_0px_#E60012] flex items-center gap-4">
+            <div>
+              <div class="text-[10px] font-bold text-gray-400 uppercase">LEVEL</div>
+              <div class="font-['Anton'] text-3xl text-[#FFE600] leading-none">99</div>
+            </div>
+            <div class="h-8 w-[2px] bg-white/30"></div>
+            <div>
+              <div class="text-[10px] font-bold text-gray-400 uppercase">ABILITY</div>
+              <div class="font-['Archivo_Black'] text-sm text-white uppercase">WILD CARD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PERSONA & SOCIAL STATS SECTION -->
+  <section id="persona" class="py-20 bg-[#0D0D0D] border-b-8 border-[#E60012] relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <div class="text-xs font-bold tracking-widest text-[#E60012] uppercase mb-1">INITIAL PERSONA &amp; PARAMETERS
+          </div>
+          <div id="ransom-persona-title"></div>
+        </div>
+        <div
+          class="bg-white text-black font-['Archivo_Black'] px-4 py-2 text-xs uppercase transform -skew-x-12 border-2 border-[#E60012]">
+          STATUS // ALL PARAMETERS MAXED (RANK 5)
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div
+          class="lg:col-span-7 bg-[#141414] border-4 border-white p-6 sm:p-8 relative clip-slash-card shadow-[10px_10px_0px_#E60012]">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/20 pb-4 mb-6">
+            <div>
+              <span class="bg-[#E60012] text-white text-xs font-['Archivo_Black'] px-2.5 py-1 uppercase">INITIAL
+                PERSONA</span>
+              <h2 class="font-['Archivo_Black'] text-3xl sm:text-4xl text-white uppercase mt-2 tracking-wide">ARSÈNE
+              </h2>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-gray-400 uppercase font-bold">AFFINITY</div>
+              <div class="font-['Archivo_Black'] text-lg text-[#FFE600]">CURSE / ALMIGHTY</div>
+            </div>
+          </div>
+
+          <p class="text-gray-200 leading-relaxed mb-6">
+            Persona awal sang protagonis yang terinspirasi dari pencuri budiman legendaris, <strong>Arsène
+              Lupin</strong>. Dikenal dengan topeng tajam, jubah merah menyala, dan sepasang sayap hitam
+            raksasa—melambangkan keberanian untuk mendobrak batasan konvensional dan mengeksekusi arsitektur sistem
+            dengan presisi tinggi.
+          </p>
+
+          <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center">
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">PHYS</div>
+              <div class="font-['Archivo_Black'] text-sm text-white">—</div>
+            </div>
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">GUN</div>
+              <div class="font-['Archivo_Black'] text-sm text-white">—</div>
+            </div>
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">FIRE</div>
+              <div class="font-['Archivo_Black'] text-sm text-white">—</div>
+            </div>
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">ICE</div>
+              <div class="font-['Archivo_Black'] text-sm text-cyan-400">WK</div>
+            </div>
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">ELEC</div>
+              <div class="font-['Archivo_Black'] text-sm text-white">—</div>
+            </div>
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">WIND</div>
+              <div class="font-['Archivo_Black'] text-sm text-white">—</div>
+            </div>
+            <div class="bg-black border border-white/30 p-2">
+              <div class="text-[10px] text-gray-400 font-bold">BLESS</div>
+              <div class="font-['Archivo_Black'] text-sm text-cyan-400">WK</div>
+            </div>
+            <div class="bg-[#E60012] border border-white p-2">
+              <div class="text-[10px] text-white font-bold">CURSE</div>
+              <div class="font-['Archivo_Black'] text-sm text-[#FFE600]">RPL</div>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-black/80 border-l-4 border-[#FFE600] p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-[#FFE600] uppercase">TRAIT // PINCH ANCHOR</div>
+              <div class="text-sm text-gray-200">Meningkatkan performa eksekusi kritis saat menghadapi tenggat waktu
+                ekstrem.</div>
+            </div>
+            <span class="font-['Archivo_Black'] text-xs bg-white text-black px-2 py-1">PASSIVE</span>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-5 bg-[#E60012] border-4 border-white p-6 sm:p-8 text-white relative shadow-[10px_10px_0px_#000] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-black text-white font-['Archivo_Black'] text-xs px-3 py-1 uppercase">SOCIAL
+                PARAMETERS</span>
+              <span class="font-['Archivo_Black'] text-sm text-[#FFE600]">RANK UP!!</span>
+            </div>
+            <h3 class="font-['Archivo_Black'] text-2xl uppercase">PHANTOM ATTRIBUTES</h3>
+          </div>
+
+          <div class="my-4 flex justify-center">
+            <svg viewBox="0 0 320 290" class="w-full max-w-[300px] overflow-visible">
+              <polygon points="160,30 275,112 231,245 89,245 45,112" fill="rgba(0,0,0,0.45)" stroke="#FFFFFF"
+                stroke-width="3" />
+              <polygon points="160,65 236,120 207,210 113,210 84,120" fill="none" stroke="rgba(255,255,255,0.35)"
+                stroke-width="1.5" stroke-dasharray="4 4" />
+              <polygon points="160,100 198,128 183,174 137,174 122,128" fill="none" stroke="rgba(255,255,255,0.25)"
+                stroke-width="1" />
+              <line x1="160" y1="145" x2="160" y2="30" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+              <line x1="160" y1="145" x2="275" y2="112" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+              <line x1="160" y1="145" x2="231" y2="245" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+              <line x1="160" y1="145" x2="89" y2="245" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+              <line x1="160" y1="145" x2="45" y2="112" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+              <polygon points="160,36 268,115 224,238 95,236 52,115" fill="rgba(255, 230, 0, 0.55)" stroke="#FFE600"
+                stroke-width="3.5" />
+              <circle cx="160" cy="36" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle cx="268" cy="115" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle cx="224" cy="238" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle cx="95" cy="236" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle cx="52" cy="115" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <text x="160" y="16" text-anchor="middle" fill="#FFFFFF" font-family="Archivo Black"
+                font-size="12">KNOWLEDGE [MAX]</text>
+              <text x="282" y="105" text-anchor="start" fill="#FFFFFF" font-family="Archivo Black"
+                font-size="11">CHARM</text>
+              <text x="235" y="266" text-anchor="middle" fill="#FFFFFF" font-family="Archivo Black"
+                font-size="11">PROFICIENCY</text>
+              <text x="85" y="266" text-anchor="middle" fill="#FFFFFF" font-family="Archivo Black"
+                font-size="11">KINDNESS</text>
+              <text x="38" y="105" text-anchor="end" fill="#FFFFFF" font-family="Archivo Black"
+                font-size="11">GUTS</text>
+            </svg>
+          </div>
+
+          <div class="bg-black p-3 border-2 border-white text-xs flex items-center justify-between">
+            <span class="font-bold uppercase text-gray-300">REPUTATION:</span>
+            <span class="font-['Archivo_Black'] text-[#FFE600]">LEGENDARY PHANTOM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONA SKILL CARDS SECTION -->
+  <section id="skills" class="py-20 bg-[#0A0A0A] border-b-8 border-white relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <div class="text-xs font-bold tracking-widest text-[#FFE600] uppercase mb-1">EQUIPPED ABILITIES // TECH STACK
+          </div>
+          <div id="ransom-skills-title"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterSkills('ALL', this)"
+            class="skill-filter-btn bg-[#E60012] text-white font-['Archivo_Black'] text-xs px-4 py-2 border-2 border-white uppercase transform -skew-x-12 cursor-pointer">
+            ALL SKILLS
+          </button>
+          <button onclick="filterSkills('ALMIGHTY', this)"
+            class="skill-filter-btn bg-[#1C1C1C] text-white font-['Archivo_Black'] text-xs px-4 py-2 border-2 border-white/40 uppercase transform -skew-x-12 hover:border-white cursor-pointer">
+            ALMIGHTY (FRONTEND)
+          </button>
+          <button onclick="filterSkills('CURSE', this)"
+            class="skill-filter-btn bg-[#1C1C1C] text-white font-['Archivo_Black'] text-xs px-4 py-2 border-2 border-white/40 uppercase transform -skew-x-12 hover:border-white cursor-pointer">
+            CURSE (BACKEND/AI)
+          </button>
+          <button onclick="filterSkills('SUPPORT', this)"
+            class="skill-filter-btn bg-[#1C1C1C] text-white font-['Archivo_Black'] text-xs px-4 py-2 border-2 border-white/40 uppercase transform -skew-x-12 hover:border-white cursor-pointer">
+            SUPPORT (UI/UX)
+          </button>
+        </div>
+      </div>
+
+      <div id="skillsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- PALACE INFILTRATION / MISSIONS (PORTFOLIO PROJECTS) -->
+  <section id="missions" class="py-20 bg-[#111111] relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <div class="text-xs font-bold tracking-widest text-[#E60012] uppercase mb-1">METAVERSE NAVIGATOR // CASE
+            STUDIES</div>
+          <div id="ransom-missions-title"></div>
+        </div>
+        <div class="text-sm text-gray-300 max-w-md">
+          Setiap proyek adalah target <em>Palace</em> yang berhasil disusupi, diretas arsitekturnya, dan diamankan
+          <em>Treasure</em>-nya dengan skor <strong>100% SECURITY CLEAR</strong>.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <article
+          class="bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#E60012] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span
+                class="bg-[#FFE600] text-black font-['Archivo_Black'] text-xs px-3 py-1 transform -rotate-3 border border-black">MISSION
+                CLEAR</span>
+              <span class="font-['Anton'] text-xl text-gray-500">01 // PALACE</span>
+            </div>
+            <h3
+              class="font-['Archivo_Black'] text-2xl text-white uppercase group-hover:text-[#FFE600] transition-colors">
+              METAVERSE NAVIGATOR OS</h3>
+            <p class="text-sm text-gray-300 mt-3 leading-relaxed">Aplikasi web analitik real-time dengan visualisasi
+              graf interaktif dan antarmuka reaktif berkecepatan tinggi untuk memetakan anomali data kompleks.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/20">
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">REACT</span>
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">TYPESCRIPT</span>
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">D3.JS</span>
+            </div>
+            <button onclick="openMissionModal(0)"
+              class="w-full bg-[#E60012] text-white font-['Archivo_Black'] py-2.5 text-xs uppercase tracking-wider border-2 border-white hover:bg-white hover:text-black transition-colors cursor-pointer">INSPECT
+              TREASURE →</button>
+          </div>
+        </article>
+
+        <article
+          class="bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#FFE600] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span
+                class="bg-[#FFE600] text-black font-['Archivo_Black'] text-xs px-3 py-1 transform -rotate-3 border border-black">MISSION
+                CLEAR</span>
+              <span class="font-['Anton'] text-xl text-gray-500">02 // MEMENTOS</span>
+            </div>
+            <h3
+              class="font-['Archivo_Black'] text-2xl text-white uppercase group-hover:text-[#FFE600] transition-colors">
+              PHANTOM AFICIONADO NETWORK</h3>
+            <p class="text-sm text-gray-300 mt-3 leading-relaxed">Platform komunitas interaktif dengan sistem polling
+              langsung, jajak pendapat publik, dan arsitektur API terdistribusi yang mampu menangani lonjakan trafik
+              tinggi.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/20">
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">NEXT.JS</span>
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">NODE.JS</span>
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">WEBSOCKET</span>
+            </div>
+            <button onclick="openMissionModal(1)"
+              class="w-full bg-[#E60012] text-white font-['Archivo_Black'] py-2.5 text-xs uppercase tracking-wider border-2 border-white hover:bg-white hover:text-black transition-colors cursor-pointer">INSPECT
+              TREASURE →</button>
+          </div>
+        </article>
+
+        <article
+          class="bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#E60012] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span
+                class="bg-[#FFE600] text-black font-['Archivo_Black'] text-xs px-3 py-1 transform -rotate-3 border border-black">MISSION
+                CLEAR</span>
+              <span class="font-['Anton'] text-xl text-gray-500">03 // VELVET</span>
+            </div>
+            <h3
+              class="font-['Archivo_Black'] text-2xl text-white uppercase group-hover:text-[#FFE600] transition-colors">
+              VELVET COMPENDIUM AI</h3>
+            <p class="text-sm text-gray-300 mt-3 leading-relaxed">Mesin rekomendasi cerdas berbasis Graph Neural
+              Networks dan pembobotan vektor untuk memprediksi preferensi pengguna pada dataset skala besar.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/20">
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">PYTHON</span>
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">PYTORCH</span>
+              <span class="text-[11px] font-bold bg-[#1C1C1C] border border-white/30 px-2 py-0.5">FASTAPI</span>
+            </div>
+            <button onclick="openMissionModal(2)"
+              class="w-full bg-[#E60012] text-white font-['Archivo_Black'] py-2.5 text-xs uppercase tracking-wider border-2 border-white hover:bg-white hover:text-black transition-colors cursor-pointer">INSPECT
+              TREASURE →</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-black border-t-4 border-[#E60012] py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="bg-[#E60012] text-white font-['Archivo_Black'] px-2.5 py-1 text-xs transform -rotate-3">P5R
+          EDITION</span>
+        <span class="text-sm text-gray-400">TAKE YOUR HEART // JOKER PORTFOLIO</span>
+      </div>
+      <div class="text-xs text-gray-500 uppercase tracking-widest">"SHOW ME YOUR TRUE FORM!"</div>
+    </div>
+  </footer>
+
+  <!-- CUT-IN "HOLD UP!" OVERLAY FOR CALLING CARD -->
+  <div id="holdUpOverlay"
+    class="fixed inset-0 z-[90] bg-black/90 hidden items-center justify-center pointer-events-none">
+    <div
+      class="relative w-full py-12 bg-[#E60012] border-y-8 border-white transform -rotate-3 animate-slash flex flex-col items-center justify-center shadow-[0_0_60px_rgba(230,0,18,0.9)]">
+      <div class="font-['Anton'] text-6xl sm:text-8xl text-white tracking-wider drop-shadow-[6px_6px_0px_#000]">HOLD UP!
+      </div>
+      <div
+        class="bg-black text-[#FFE600] font-['Archivo_Black'] px-4 py-1 text-sm uppercase tracking-widest mt-2 border-2 border-white">
+        PREPARING CALLING CARD...</div>
+    </div>
+  </div>
+
+  <!-- CALLING CARD CONTACT MODAL -->
+  <div id="callingCardModal"
+    class="fixed inset-0 z-[100] bg-black/85 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div
+      class="bg-[#E60012] border-8 border-white max-w-lg w-full p-6 sm:p-8 relative shadow-[16px_16px_0px_#000] transform -rotate-1">
+      <button onclick="closeCallingCard()"
+        class="absolute -top-5 -right-5 bg-black text-white font-['Archivo_Black'] w-10 h-10 border-4 border-white hover:bg-[#FFE600] hover:text-black cursor-pointer">✕</button>
+      <div class="bg-black text-white p-4 border-4 border-white mb-6 transform rotate-1">
+        <div class="text-xs text-[#FFE600] font-bold tracking-widest uppercase">TO: TARGET CLIENT / RECRUITER</div>
+        <h3 class="font-['Archivo_Black'] text-2xl sm:text-3xl uppercase mt-1">CALLING CARD</h3>
+        <p class="text-xs text-gray-300 mt-2 leading-relaxed">"Kami telah melihat potensi besar dalam proyek Anda.
+          Bersiaplah—kami akan mencuri perhatian audiens dan mewujudkan visi digital Anda." — <strong>The Phantom
+            Thieves</strong></p>
+      </div>
+      <form onsubmit="submitCallingCard(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-['Archivo_Black'] uppercase mb-1">CODENAME / NAMA ANDA</label>
+          <input type="text" required placeholder="Contoh: Makoto Niijima"
+            class="w-full bg-white text-black font-bold px-3 py-2.5 border-3 border-black focus:outline-none focus:ring-4 focus:ring-[#FFE600]" />
+        </div>
+        <div>
+          <label class="block text-xs font-['Archivo_Black'] uppercase mb-1">SECURE CHANNEL / EMAIL</label>
+          <input type="email" required placeholder="target@palace.jp"
+            class="w-full bg-white text-black font-bold px-3 py-2.5 border-3 border-black focus:outline-none focus:ring-4 focus:ring-[#FFE600]" />
+        </div>
+        <div>
+          <label class="block text-xs font-['Archivo_Black'] uppercase mb-1">MISSION BRIEF / PESAN</label>
+          <textarea rows="3" required placeholder="Tuliskan detail misi atau kolaborasi yang diinginkan..."
+            class="w-full bg-white text-black font-bold px-3 py-2.5 border-3 border-black focus:outline-none focus:ring-4 focus:ring-[#FFE600]"></textarea>
+        </div>
+        <button type="submit"
+          class="w-full bg-[#FFE600] text-black font-['Archivo_Black'] py-3 uppercase tracking-wider border-4 border-black shadow-[6px_6px_0px_#000] hover:bg-black hover:text-white transition-colors cursor-pointer">DISPATCH
+          CALLING CARD ★</button>
+      </form>
+      <div id="callingCardSentMsg"
+        class="hidden mt-4 bg-black text-[#FFE600] border-2 border-white p-3 text-center font-['Archivo_Black'] text-sm uppercase">
+        ★ CALLING CARD SENT! WE WILL TAKE YOUR HEART SOON.</div>
+    </div>
+  </div>
+
+  <!-- MISSION DETAIL MODAL -->
+  <div id="missionModal"
+    class="fixed inset-0 z-[100] bg-black/85 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-[#0A0A0A] border-4 border-white max-w-xl w-full p-6 sm:p-8 relative shadow-[12px_12px_0px_#E60012]">
+      <button onclick="closeMissionModal()"
+        class="absolute -top-4 -right-4 bg-[#E60012] text-white font-['Archivo_Black'] w-9 h-9 border-2 border-white hover:bg-white hover:text-black cursor-pointer">✕</button>
+      <div class="inline-block bg-[#FFE600] text-black font-['Archivo_Black'] text-xs px-3 py-1 mb-2">TREASURE ACQUIRED
+        // DETAILS</div>
+      <h3 id="modalMissionTitle" class="font-['Archivo_Black'] text-2xl sm:text-3xl text-white uppercase"></h3>
+      <p id="modalMissionDesc" class="text-gray-300 text-sm sm:text-base mt-3 leading-relaxed"></p>
+      <div class="mt-5 bg-[#161616] border-l-4 border-[#E60012] p-4">
+        <div class="text-xs font-bold text-[#FFE600] uppercase mb-1">INFILTRATION HIGHLIGHTS:</div>
+        <ul id="modalMissionPoints" class="text-sm text-gray-200 list-disc list-inside space-y-1"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 0. REAL-TIME GREEN SCREEN (CHROMA KEY) VIDEO ENTRANCE
+    // =========================================================
+    const entranceOverlay = document.getElementById('entranceOverlay');
+    const entranceVideo = document.getElementById('entranceVideo');
+    const chromaCanvas = document.getElementById('chromaCanvas');
+    const ctx = chromaCanvas.getContext('2d', { willReadFrequently: true });
+    let animFrameId = null;
+    let canvasTainted = false;
+
+    function enableFallbackVideoMode() {
+      // Fallback when opened via file:// (where browser blocks getImageData due to origin policy)
+      canvasTainted = true;
+      chromaCanvas.classList.add('hidden');
+      entranceVideo.classList.remove('hidden');
+      entranceVideo.style.width = '100vw';
+      entranceVideo.style.height = '100vh';
+      entranceVideo.style.objectFit = 'cover';
+    }
+
+    function processChromaKeyFrame() {
+      if (entranceVideo.paused || entranceVideo.ended || canvasTainted) return;
+
+      const w = entranceVideo.videoWidth || 1280;
+      const h = entranceVideo.videoHeight || 720;
+      if (chromaCanvas.width !== w || chromaCanvas.height !== h) {
+        chromaCanvas.width = w;
+        chromaCanvas.height = h;
+      }
+
+      try {
+        ctx.drawImage(entranceVideo, 0, 0, w, h);
+        const frame = ctx.getImageData(0, 0, w, h);
+        const data = frame.data;
+
+        // Replace green screen (#00FF00) directly with Persona 5 solid black (#0A0A0A)
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          const greenDominance = g - Math.max(r, b);
+          if (g > 110 && greenDominance > 45) {
+            if (greenDominance > 95) {
+              data[i] = 10;
+              data[i + 1] = 10;
+              data[i + 2] = 10;
+              data[i + 3] = 255;
+            } else {
+              // Smooth blend into #0A0A0A on edges while despilling green fringe
+              const factor = Math.min(1, (greenDominance - 45) / 50);
+              const cleanG = Math.min(g, Math.max(r, b));
+              data[i] = Math.round(r * (1 - factor) + 10 * factor);
+              data[i + 1] = Math.round(cleanG * (1 - factor) + 10 * factor);
+              data[i + 2] = Math.round(b * (1 - factor) + 10 * factor);
+              data[i + 3] = 255;
+            }
+          }
+        }
+
+        ctx.putImageData(frame, 0, 0);
+        animFrameId = requestAnimationFrame(processChromaKeyFrame);
+      } catch (err) {
+        console.warn('Chroma-key canvas fallback active:', err.message);
+        enableFallbackVideoMode();
+      }
+    }
+
+    const jokerProfileVideo = document.getElementById('jokerProfileVideo');
+
+    function playProfileVideoFromStart() {
+      if (!jokerProfileVideo) return;
+      jokerProfileVideo.currentTime = 0;
+      jokerProfileVideo.play().catch(() => { });
+    }
+
+    function replayProfileVideo() {
+      playProfileVideoFromStart();
+    }
+
+    function toggleProfileVideoSound() {
+      if (!jokerProfileVideo) return;
+      const btn = document.getElementById('profileSoundBtn');
+      jokerProfileVideo.muted = !jokerProfileVideo.muted;
+      btn.textContent = jokerProfileVideo.muted ? '🔇' : '🔊';
+      if (jokerProfileVideo.paused || jokerProfileVideo.ended) {
+        playProfileVideoFromStart();
+      }
+    }
+
+    function finishEntrance() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      entranceVideo.pause();
+      // Instant hard cut (no fade-out) directly into the portfolio background
+      entranceOverlay.style.display = 'none';
+      // Start Joker's All-Out Attack video in the main profile frame right after the Hold Up cut!
+      playProfileVideoFromStart();
+    }
+
+    function replayEntrance() {
+      entranceOverlay.style.display = 'flex';
+      if (!canvasTainted) {
+        chromaCanvas.classList.remove('hidden');
+        entranceVideo.classList.add('hidden');
+      }
+      entranceVideo.currentTime = 0;
+      entranceVideo.play().then(() => {
+        if (!canvasTainted) processChromaKeyFrame();
+      }).catch(() => {
+        finishEntrance();
+      });
+    }
+
+    function toggleEntranceSound() {
+      const btn = document.getElementById('unmuteBtn');
+      entranceVideo.muted = !entranceVideo.muted;
+      btn.textContent = entranceVideo.muted ? '🔊 ENABLE AUDIO' : '🔇 MUTE AUDIO';
+    }
+
+    // Auto-start entrance video on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      entranceVideo.addEventListener('play', () => {
+        processChromaKeyFrame();
+      });
+
+      entranceVideo.addEventListener('ended', () => {
+        finishEntrance();
+      });
+
+      entranceVideo.addEventListener('error', () => {
+        // Gracefully dismiss overlay if browser cannot decode video
+        finishEntrance();
+      });
+
+      // Fallback safety timer in case autoplay is blocked by browser policy
+      const safetyTimer = setTimeout(() => {
+        if (entranceVideo.paused) {
+          finishEntrance();
+        }
+      }, 4200);
+
+      entranceVideo.play().then(() => {
+        clearTimeout(safetyTimer);
+      }).catch(() => {
+        finishEntrance();
+      });
+    });
+
+    // =========================================================
+    // 1. RANSOM-NOTE LETTER GENERATOR
+    // =========================================================
+    function renderRansomText(elementId, text) {
+      const container = document.getElementById(elementId);
+      if (!container) return;
+      container.innerHTML = '';
+      container.classList.add('ransom-word');
+      const fonts = ["'Archivo Black', sans-serif", "'Anton', sans-serif", "'Playfair Display', serif"];
+      const rotations = [-5, -3, 2, 4, -2, 3, -4];
+      [...text].forEach((char, idx) => {
+        if (char === ' ') {
+          const spacer = document.createElement('span');
+          spacer.style.width = '14px';
+          container.appendChild(spacer);
+          return;
+        }
+        const span = document.createElement('span');
+        span.textContent = char;
+        span.className = 'ransom-char';
+        const isInverted = idx % 3 === 1;
+        const isRed = idx % 5 === 0;
+        span.style.backgroundColor = isRed ? '#E60012' : (isInverted ? '#FFFFFF' : '#0A0A0A');
+        span.style.color = isRed ? '#FFFFFF' : (isInverted ? '#0A0A0A' : '#FFFFFF');
+        span.style.border = '2px solid #FFFFFF';
+        span.style.fontFamily = fonts[idx % fonts.length];
+        span.style.fontSize = 'clamp(1.6rem, 3.5vw, 2.7rem)';
+        span.style.transform = `rotate(${rotations[idx % rotations.length]}deg)`;
+        container.appendChild(span);
+      });
+    }
+
+    renderRansomText('ransom-hero-sub', 'PROTAGONIST');
+    renderRansomText('ransom-persona-title', 'ARSENE & STATS');
+    renderRansomText('ransom-skills-title', 'SKILL CARDS');
+    renderRansomText('ransom-missions-title', 'MISSION LOGS');
+
+    // =========================================================
+    // 2. IDENTITY FORM SWITCHER (JOKER <-> REN AMAMIYA)
+    // =========================================================
+    let isPhantomMode = true;
+    function toggleIdentityMode() {
+      isPhantomMode = !isPhantomMode;
+      const nameTitle = document.getElementById('hero-name-title');
+      const aliasBadge = document.getElementById('hero-alias-badge');
+      const formIndicator = document.getElementById('formIndicator');
+      const bioText = document.getElementById('hero-bio-text');
+      const weaponText = document.getElementById('hero-weapon');
+      const captionText = document.getElementById('imageCaptionText');
+
+      if (isPhantomMode) {
+        nameTitle.textContent = 'JOKER';
+        aliasBadge.textContent = 'CODENAME: JOKER // LEADER OF PHANTOM THIEVES';
+        formIndicator.textContent = 'ACTIVE: METAVERSE ATTIRE';
+        formIndicator.style.backgroundColor = '#E60012';
+        weaponText.textContent = 'DAGGER & GUN';
+        captionText.textContent = 'PHANTOM THIEF LEADER';
+        bioText.innerHTML = 'Pemimpin dari <strong class="text-[#FFE600]">Phantom Thieves of Hearts</strong> sekaligus arsitek solusi digital berdaya dobrak tinggi. Tampak tenang dan penuh perhitungan di dunia nyata, namun berubah menjadi ahli strategi tak terhentikan begitu memasuki Metaverse untuk merombak sistem yang korup dan membangun pengalaman pengguna yang ikonik.';
+      } else {
+        nameTitle.textContent = 'REN AMAMIYA';
+        aliasBadge.textContent = 'SHUJIN ACADEMY // 2ND YEAR TRANSFER STUDENT';
+        formIndicator.textContent = 'ACTIVE: SHUJIN UNIFORM';
+        formIndicator.style.backgroundColor = '#1C1C1C';
+        weaponText.textContent = 'COFFEE & NOTEBOOK';
+        captionText.textContent = 'SHUJIN TRANSFER STUDENT';
+        bioText.innerHTML = 'Siswa pindahan tahun kedua di <strong class="text-[#FFE600]">Shujin Academy</strong> yang tinggal di loteng Café Leblanc, Yongen-Jaya. Di balik pembawaannya yang pendiam dan berkacamata, ia merancang strategi, meracik kopi spesial, dan mengasah keahlian teknis untuk menghadapi tantangan berikutnya.';
+      }
+    }
+
+    // =========================================================
+    // 3. SKILL CARDS DATA & FILTER
+    // =========================================================
+    const skillsData = [
+      { name: 'MEGIDOLAON UI', tech: 'React / Next.js / Tailwind', type: 'ALMIGHTY', power: 'SEVERE', desc: 'Membangun antarmuka web modern berkecepatan tinggi dengan animasi presisi dan responsivitas penuh.' },
+      { name: 'EIGAON ENGINE', tech: 'Node.js / Go / GraphQL', type: 'CURSE', power: 'HEAVY', desc: 'Arsitektur backend tangguh, skalabel, dan aman untuk memproses jutaan permintaan API.' },
+      { name: 'SINFUL SHELL AI', tech: 'Python / PyTorch / GNN', type: 'CURSE', power: 'COLOSSAL', desc: 'Pemodelan machine learning, sistem rekomendasi hybrid, dan analitik prediktif berbasis data.' },
+      { name: 'MATARUKAJIUX', tech: 'UI/UX Design / Figma', type: 'SUPPORT', power: 'PARTY BUFF', desc: 'Merancang sistem desain ikonik beridentitas kuat yang meningkatkan keterlibatan pengguna.' },
+      { name: 'REBEL VANGUARD', tech: 'TypeScript / State Mgmt', type: 'ALMIGHTY', power: 'HEAVY', desc: 'Kode terstruktur dengan type-safety ketat untuk meminimalkan bug pada skala produksi.' },
+      { name: 'HEAT RISER OPS', tech: 'Docker / CI-CD / Cloud', type: 'SUPPORT', power: 'ALL STATS ↑', desc: 'Otomatisasi deployment dan pemantauan infrastruktur cloud dengan keandalan tinggi.' }
+    ];
+
+    function renderSkills(filter = 'ALL') {
+      const grid = document.getElementById('skillsGrid');
+      grid.innerHTML = '';
+      const filtered = filter === 'ALL' ? skillsData : skillsData.filter(s => s.type === filter);
+      filtered.forEach(skill => {
+        const badgeColor = skill.type === 'ALMIGHTY' ? 'bg-[#FFE600] text-black' : (skill.type === 'CURSE' ? 'bg-[#E60012] text-white' : 'bg-white text-black');
+        const card = document.createElement('div');
+        card.className = 'bg-[#141414] border-3 border-white p-5 relative hover:border-[#FFE600] transition-all shadow-[6px_6px_0px_#E60012]';
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="${badgeColor} font-['Archivo_Black'] text-[11px] px-2.5 py-0.5 uppercase">${skill.type}</span>
+            <span class="text-xs font-bold text-[#FFE600]">${skill.power}</span>
+          </div>
+          <h4 class="font-['Archivo_Black'] text-xl text-white uppercase">${skill.name}</h4>
+          <div class="text-xs font-bold text-[#E60012] uppercase mt-0.5 mb-3">${skill.tech}</div>
+          <p class="text-sm text-gray-300 leading-relaxed">${skill.desc}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterSkills(category, btnEl) {
+      document.querySelectorAll('.skill-filter-btn').forEach(b => {
+        b.classList.remove('bg-[#E60012]', 'border-white');
+        b.classList.add('bg-[#1C1C1C]', 'border-white/40');
+      });
+      btnEl.classList.remove('bg-[#1C1C1C]', 'border-white/40');
+      btnEl.classList.add('bg-[#E60012]', 'border-white');
+      renderSkills(category);
+    }
+
+    renderSkills('ALL');
+
+    // =========================================================
+    // 4. MISSION MODAL DETAILS
+    // =========================================================
+    const missionsDetail = [
+      {
+        title: 'METAVERSE NAVIGATOR OS',
+        desc: 'Dashboard pemantauan dan eksplorasi topologi data real-time yang terinspirasi dari sistem navigasi Metaverse.',
+        points: ['Latensi pembaruan graf di bawah 50ms', 'Visualisasi node interaktif dengan filter multi-dimensi', 'Desain kontras tinggi untuk pembacaan cepat']
+      },
+      {
+        title: 'PHANTOM AFICIONADO NETWORK',
+        desc: 'Platform interaksi publik real-time dengan kalkulasi persentase dukungan secara langsung.',
+        points: ['Arsitektur WebSocket untuk sinkronisasi suara instan', 'Perlindungan anti-spam dan rate-limiting otomatis', 'Optimasi performa mobile-first']
+      },
+      {
+        title: 'VELVET COMPENDIUM AI',
+        desc: 'Sistem rekomendasi cerdas berbasis Graph Neural Networks & Matrix Factorization untuk mengatasi cold-start dan data sparsity.',
+        points: ['Peningkatan akurasi NDCG@10 sebesar 18.4%', 'Pipeline inferensi cepat menggunakan FastAPI', 'Evaluasi komprehensif berbasis metrik empiris']
+      }
+    ];
+
+    function openMissionModal(idx) {
+      const m = missionsDetail[idx];
+      document.getElementById('modalMissionTitle').textContent = m.title;
+      document.getElementById('modalMissionDesc').textContent = m.desc;
+      const ul = document.getElementById('modalMissionPoints');
+      ul.innerHTML = m.points.map(p => `<li>${p}</li>`).join('');
+      const modal = document.getElementById('missionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMissionModal() {
+      const modal = document.getElementById('missionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 5. CALLING CARD MODAL
+    // =========================================================
+    function triggerCallingCard() {
+      const overlay = document.getElementById('holdUpOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        const modal = document.getElementById('callingCardModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 850);
+    }
+
+    function closeCallingCard() {
+      const modal = document.getElementById('callingCardModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('callingCardSentMsg').classList.add('hidden');
+    }
+
+    function submitCallingCard(e) {
+      e.preventDefault();
+      document.getElementById('callingCardSentMsg').classList.remove('hidden');
+      setTimeout(() => { closeCallingCard(); }, 1800);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+  </script>
+</body>
+
+</html>

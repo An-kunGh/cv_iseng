@@ -11,172 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Arsenal:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,700;0,900;1,900&display=swap"
     rel="stylesheet">
-  <style>
-    :root {
-      --p5-red: #E60012;
-      --p5-dark-red: #8A000A;
-      --p5-black: #0A0A0A;
-      --p5-white: #F8F8F8;
-      --p5-yellow: #FFE600;
-      --p5-gray: #1C1C1C;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: var(--p5-black);
-      color: var(--p5-white);
-      font-family: 'Arsenal', sans-serif;
-      overflow-x: hidden;
-      margin: 0;
-    }
-
-    /* Fullscreen Hold Up Entrance Overlay (Black Backing -> Instant Cut to Portfolio) */
-    #entranceOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      pointer-events: all;
-      background-color: #0A0A0A;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #chromaCanvas {
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
-      display: block;
-    }
-
-    .p5-star-bg {
-      background-color: #0D0D0D;
-      background-image:
-        radial-gradient(circle at 20% 30%, rgba(230, 0, 18, 0.14) 0%, transparent 45%),
-        repeating-linear-gradient(-25deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 14px);
-    }
-
-    .p5-halftone {
-      background-image: radial-gradient(#000000 1.5px, transparent 1.5px);
-      background-size: 8px 8px;
-    }
-
-    .ransom-word {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 2px;
-      user-select: none;
-    }
-
-    .ransom-char {
-      display: inline-block;
-      padding: 0.08em 0.24em;
-      line-height: 0.95;
-      font-weight: 900;
-      text-transform: uppercase;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .ransom-char:hover {
-      transform: scale(1.18) rotate(0deg) !important;
-      z-index: 10;
-    }
-
-    .clip-jagged-box {
-      clip-path: polygon(1% 3%, 99% 0%, 98% 97%, 0% 100%);
-    }
-
-    .clip-slash-card {
-      clip-path: polygon(0 4%, 100% 0, 97% 96%, 2% 100%);
-    }
-
-    .p5-nav-btn {
-      position: relative;
-      display: inline-block;
-      font-family: 'Archivo Black', sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 6px 14px;
-      color: var(--p5-white);
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-
-    .p5-nav-btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--p5-red);
-      z-index: -1;
-      transform: skewX(-14deg) scale(0.85);
-      opacity: 0;
-      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .p5-nav-btn:hover,
-    .p5-nav-btn.active {
-      color: var(--p5-white);
-      transform: translateX(4px) rotate(-2deg);
-    }
-
-    .p5-nav-btn:hover::before,
-    .p5-nav-btn.active::before {
-      opacity: 1;
-      transform: skewX(-14deg) scale(1.05);
-      box-shadow: 4px 4px 0px #000, 6px 6px 0px #FFF;
-    }
-
-    .joker-frame {
-      position: relative;
-      background: var(--p5-black);
-      border: 6px solid var(--p5-white);
-      box-shadow: 14px 14px 0px var(--p5-red), -8px -8px 0px var(--p5-black);
-      transform: rotate(-2deg);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .joker-frame:hover {
-      transform: rotate(0deg) scale(1.02);
-    }
-
-    @keyframes slashIn {
-      0% {
-        transform: translateX(-120%) skewX(-20deg);
-        opacity: 0;
-      }
-
-      60% {
-        transform: translateX(4%) skewX(-20deg);
-        opacity: 1;
-      }
-
-      100% {
-        transform: translateX(0%) skewX(-20deg);
-        opacity: 1;
-      }
-    }
-
-    .animate-slash {
-      animation: slashIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    ::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #0A0A0A;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #E60012;
-      border: 2px solid #0A0A0A;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 
 <body class="p5-star-bg selection:bg-[#E60012] selection:text-white">
@@ -263,7 +98,7 @@
       <div
         class="absolute -top-20 -right-24 w-[65%] h-[140%] bg-[#E60012] transform -rotate-12 border-l-8 border-white">
       </div>
-      <div class="absolute top-12 right-8 w-72 h-72 p5-halftone opacity-35"></div>
+      <div class="absolute top-12 right-8 w-72 h-72 p5-halftone opacity-35 p5-halftone-drift"></div>
       <div
         class="absolute bottom-4 left-4 font-['Anton'] text-[7rem] md:text-[13rem] text-white/[0.04] leading-none select-none pointer-events-none">
         PROTAGONIST
@@ -351,7 +186,7 @@
       <div class="lg:col-span-6 flex justify-center">
         <div class="relative w-full max-w-lg">
           <div
-            class="absolute -top-6 -right-4 z-20 bg-[#FFE600] text-black font-['Archivo_Black'] px-4 py-2 border-4 border-black transform rotate-6 shadow-[4px_4px_0px_#FFF] text-sm">
+            class="absolute -top-6 -right-4 z-20 bg-[#FFE600] text-black font-['Archivo_Black'] px-4 py-2 border-4 border-black transform rotate-6 shadow-[4px_4px_0px_#FFF] text-sm p5-float-sticker">
             ★ TAKE YOUR HEART!
           </div>
 
@@ -385,7 +220,7 @@
           </div>
 
           <div
-            class="absolute -bottom-6 right-2 z-20 bg-black border-3 border-white px-5 py-2.5 transform -rotate-3 shadow-[6px_6px_0px_#E60012] flex items-center gap-4">
+            class="absolute -bottom-6 right-2 z-20 bg-black border-3 border-white px-5 py-2.5 transform -rotate-3 shadow-[6px_6px_0px_#E60012] flex items-center gap-4 p5-float-badge">
             <div>
               <div class="text-[10px] font-bold text-gray-400 uppercase">LEVEL</div>
               <div class="font-['Anton'] text-3xl text-[#FFE600] leading-none">99</div>
@@ -419,7 +254,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div
-          class="lg:col-span-7 bg-[#141414] border-4 border-white p-6 sm:p-8 relative clip-slash-card shadow-[10px_10px_0px_#E60012]">
+          class="p5-reveal lg:col-span-7 bg-[#141414] border-4 border-white p-6 sm:p-8 relative clip-slash-card shadow-[10px_10px_0px_#E60012]">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/20 pb-4 mb-6">
             <div>
               <span class="bg-[#E60012] text-white text-xs font-['Archivo_Black'] px-2.5 py-1 uppercase">INITIAL
@@ -486,12 +321,12 @@
         </div>
 
         <div
-          class="lg:col-span-5 bg-[#E60012] border-4 border-white p-6 sm:p-8 text-white relative shadow-[10px_10px_0px_#000] flex flex-col justify-between">
+          class="p5-reveal lg:col-span-5 bg-[#E60012] border-4 border-white p-6 sm:p-8 text-white relative shadow-[10px_10px_0px_#000] flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="bg-black text-white font-['Archivo_Black'] text-xs px-3 py-1 uppercase">SOCIAL
                 PARAMETERS</span>
-              <span class="font-['Archivo_Black'] text-sm text-[#FFE600]">RANK UP!!</span>
+              <span class="font-['Archivo_Black'] text-sm text-[#FFE600] p5-rank-pulse">RANK UP!!</span>
             </div>
             <h3 class="font-['Archivo_Black'] text-2xl uppercase">PHANTOM ATTRIBUTES</h3>
           </div>
@@ -509,13 +344,13 @@
               <line x1="160" y1="145" x2="231" y2="245" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
               <line x1="160" y1="145" x2="89" y2="245" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
               <line x1="160" y1="145" x2="45" y2="112" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
-              <polygon points="160,36 268,115 224,238 95,236 52,115" fill="rgba(255, 230, 0, 0.55)" stroke="#FFE600"
+              <polygon class="p5-radar-poly" points="160,36 268,115 224,238 95,236 52,115" fill="rgba(255, 230, 0, 0.55)" stroke="#FFE600"
                 stroke-width="3.5" />
-              <circle cx="160" cy="36" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
-              <circle cx="268" cy="115" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
-              <circle cx="224" cy="238" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
-              <circle cx="95" cy="236" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
-              <circle cx="52" cy="115" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle class="p5-radar-dot" style="animation-delay: 0s;" cx="160" cy="36" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle class="p5-radar-dot" style="animation-delay: 0.35s;" cx="268" cy="115" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle class="p5-radar-dot" style="animation-delay: 0.7s;" cx="224" cy="238" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle class="p5-radar-dot" style="animation-delay: 1.05s;" cx="95" cy="236" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
+              <circle class="p5-radar-dot" style="animation-delay: 1.4s;" cx="52" cy="115" r="5" fill="#FFFFFF" stroke="#000" stroke-width="2" />
               <text x="160" y="16" text-anchor="middle" fill="#FFFFFF" font-family="Archivo Black"
                 font-size="12">KNOWLEDGE [MAX]</text>
               <text x="282" y="105" text-anchor="start" fill="#FFFFFF" font-family="Archivo Black"
@@ -589,7 +424,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <article
-          class="bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#E60012] flex flex-col justify-between">
+          class="p5-reveal bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#E60012] flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
               <span
@@ -616,7 +451,7 @@
         </article>
 
         <article
-          class="bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#FFE600] flex flex-col justify-between">
+          class="p5-reveal bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#FFE600] flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
               <span
@@ -644,7 +479,7 @@
         </article>
 
         <article
-          class="bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#E60012] flex flex-col justify-between">
+          class="p5-reveal bg-[#0A0A0A] border-4 border-white p-6 relative group hover:-translate-y-2 transition-transform shadow-[8px_8px_0px_#E60012] flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
               <span
@@ -701,7 +536,7 @@
   <div id="callingCardModal"
     class="fixed inset-0 z-[100] bg-black/85 hidden items-center justify-center p-4 backdrop-blur-sm">
     <div
-      class="bg-[#E60012] border-8 border-white max-w-lg w-full p-6 sm:p-8 relative shadow-[16px_16px_0px_#000] transform -rotate-1">
+      class="bg-[#E60012] border-8 border-white max-w-lg w-full p-6 sm:p-8 relative shadow-[16px_16px_0px_#000] transform -rotate-1 p5-modal-pop">
       <button onclick="closeCallingCard()"
         class="absolute -top-5 -right-5 bg-black text-white font-['Archivo_Black'] w-10 h-10 border-4 border-white hover:bg-[#FFE600] hover:text-black cursor-pointer">✕</button>
       <div class="bg-black text-white p-4 border-4 border-white mb-6 transform rotate-1">
@@ -740,7 +575,7 @@
   <!-- MISSION DETAIL MODAL -->
   <div id="missionModal"
     class="fixed inset-0 z-[100] bg-black/85 hidden items-center justify-center p-4 backdrop-blur-sm">
-    <div class="bg-[#0A0A0A] border-4 border-white max-w-xl w-full p-6 sm:p-8 relative shadow-[12px_12px_0px_#E60012]">
+    <div class="bg-[#0A0A0A] border-4 border-white max-w-xl w-full p-6 sm:p-8 relative shadow-[12px_12px_0px_#E60012] p5-modal-pop">
       <button onclick="closeMissionModal()"
         class="absolute -top-4 -right-4 bg-[#E60012] text-white font-['Archivo_Black'] w-9 h-9 border-2 border-white hover:bg-white hover:text-black cursor-pointer">✕</button>
       <div class="inline-block bg-[#FFE600] text-black font-['Archivo_Black'] text-xs px-3 py-1 mb-2">TREASURE ACQUIRED
@@ -754,341 +589,7 @@
     </div>
   </div>
 
-  <script>
-    // =========================================================
-    // 0. REAL-TIME GREEN SCREEN (CHROMA KEY) VIDEO ENTRANCE
-    // =========================================================
-    const entranceOverlay = document.getElementById('entranceOverlay');
-    const entranceVideo = document.getElementById('entranceVideo');
-    const chromaCanvas = document.getElementById('chromaCanvas');
-    const ctx = chromaCanvas.getContext('2d', { willReadFrequently: true });
-    let animFrameId = null;
-    let canvasTainted = false;
-
-    function enableFallbackVideoMode() {
-      // Fallback when opened via file:// (where browser blocks getImageData due to origin policy)
-      canvasTainted = true;
-      chromaCanvas.classList.add('hidden');
-      entranceVideo.classList.remove('hidden');
-      entranceVideo.style.width = '100vw';
-      entranceVideo.style.height = '100vh';
-      entranceVideo.style.objectFit = 'cover';
-    }
-
-    function processChromaKeyFrame() {
-      if (entranceVideo.paused || entranceVideo.ended || canvasTainted) return;
-
-      const w = entranceVideo.videoWidth || 1280;
-      const h = entranceVideo.videoHeight || 720;
-      if (chromaCanvas.width !== w || chromaCanvas.height !== h) {
-        chromaCanvas.width = w;
-        chromaCanvas.height = h;
-      }
-
-      try {
-        ctx.drawImage(entranceVideo, 0, 0, w, h);
-        const frame = ctx.getImageData(0, 0, w, h);
-        const data = frame.data;
-
-        // Replace green screen (#00FF00) directly with Persona 5 solid black (#0A0A0A)
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-
-          const greenDominance = g - Math.max(r, b);
-          if (g > 110 && greenDominance > 45) {
-            if (greenDominance > 95) {
-              data[i] = 10;
-              data[i + 1] = 10;
-              data[i + 2] = 10;
-              data[i + 3] = 255;
-            } else {
-              // Smooth blend into #0A0A0A on edges while despilling green fringe
-              const factor = Math.min(1, (greenDominance - 45) / 50);
-              const cleanG = Math.min(g, Math.max(r, b));
-              data[i] = Math.round(r * (1 - factor) + 10 * factor);
-              data[i + 1] = Math.round(cleanG * (1 - factor) + 10 * factor);
-              data[i + 2] = Math.round(b * (1 - factor) + 10 * factor);
-              data[i + 3] = 255;
-            }
-          }
-        }
-
-        ctx.putImageData(frame, 0, 0);
-        animFrameId = requestAnimationFrame(processChromaKeyFrame);
-      } catch (err) {
-        console.warn('Chroma-key canvas fallback active:', err.message);
-        enableFallbackVideoMode();
-      }
-    }
-
-    const jokerProfileVideo = document.getElementById('jokerProfileVideo');
-
-    function playProfileVideoFromStart() {
-      if (!jokerProfileVideo) return;
-      jokerProfileVideo.currentTime = 0;
-      jokerProfileVideo.play().catch(() => { });
-    }
-
-    function replayProfileVideo() {
-      playProfileVideoFromStart();
-    }
-
-    function toggleProfileVideoSound() {
-      if (!jokerProfileVideo) return;
-      const btn = document.getElementById('profileSoundBtn');
-      jokerProfileVideo.muted = !jokerProfileVideo.muted;
-      btn.textContent = jokerProfileVideo.muted ? '🔇' : '🔊';
-      if (jokerProfileVideo.paused || jokerProfileVideo.ended) {
-        playProfileVideoFromStart();
-      }
-    }
-
-    function finishEntrance() {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      entranceVideo.pause();
-      // Instant hard cut (no fade-out) directly into the portfolio background
-      entranceOverlay.style.display = 'none';
-      // Start Joker's All-Out Attack video in the main profile frame right after the Hold Up cut!
-      playProfileVideoFromStart();
-    }
-
-    function replayEntrance() {
-      entranceOverlay.style.display = 'flex';
-      if (!canvasTainted) {
-        chromaCanvas.classList.remove('hidden');
-        entranceVideo.classList.add('hidden');
-      }
-      entranceVideo.currentTime = 0;
-      entranceVideo.play().then(() => {
-        if (!canvasTainted) processChromaKeyFrame();
-      }).catch(() => {
-        finishEntrance();
-      });
-    }
-
-    function toggleEntranceSound() {
-      const btn = document.getElementById('unmuteBtn');
-      entranceVideo.muted = !entranceVideo.muted;
-      btn.textContent = entranceVideo.muted ? '🔊 ENABLE AUDIO' : '🔇 MUTE AUDIO';
-    }
-
-    // Auto-start entrance video on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      entranceVideo.addEventListener('play', () => {
-        processChromaKeyFrame();
-      });
-
-      entranceVideo.addEventListener('ended', () => {
-        finishEntrance();
-      });
-
-      entranceVideo.addEventListener('error', () => {
-        // Gracefully dismiss overlay if browser cannot decode video
-        finishEntrance();
-      });
-
-      // Fallback safety timer in case autoplay is blocked by browser policy
-      const safetyTimer = setTimeout(() => {
-        if (entranceVideo.paused) {
-          finishEntrance();
-        }
-      }, 4200);
-
-      entranceVideo.play().then(() => {
-        clearTimeout(safetyTimer);
-      }).catch(() => {
-        finishEntrance();
-      });
-    });
-
-    // =========================================================
-    // 1. RANSOM-NOTE LETTER GENERATOR
-    // =========================================================
-    function renderRansomText(elementId, text) {
-      const container = document.getElementById(elementId);
-      if (!container) return;
-      container.innerHTML = '';
-      container.classList.add('ransom-word');
-      const fonts = ["'Archivo Black', sans-serif", "'Anton', sans-serif", "'Playfair Display', serif"];
-      const rotations = [-5, -3, 2, 4, -2, 3, -4];
-      [...text].forEach((char, idx) => {
-        if (char === ' ') {
-          const spacer = document.createElement('span');
-          spacer.style.width = '14px';
-          container.appendChild(spacer);
-          return;
-        }
-        const span = document.createElement('span');
-        span.textContent = char;
-        span.className = 'ransom-char';
-        const isInverted = idx % 3 === 1;
-        const isRed = idx % 5 === 0;
-        span.style.backgroundColor = isRed ? '#E60012' : (isInverted ? '#FFFFFF' : '#0A0A0A');
-        span.style.color = isRed ? '#FFFFFF' : (isInverted ? '#0A0A0A' : '#FFFFFF');
-        span.style.border = '2px solid #FFFFFF';
-        span.style.fontFamily = fonts[idx % fonts.length];
-        span.style.fontSize = 'clamp(1.6rem, 3.5vw, 2.7rem)';
-        span.style.transform = `rotate(${rotations[idx % rotations.length]}deg)`;
-        container.appendChild(span);
-      });
-    }
-
-    renderRansomText('ransom-hero-sub', 'PROTAGONIST');
-    renderRansomText('ransom-persona-title', 'ARSENE & STATS');
-    renderRansomText('ransom-skills-title', 'SKILL CARDS');
-    renderRansomText('ransom-missions-title', 'MISSION LOGS');
-
-    // =========================================================
-    // 2. IDENTITY FORM SWITCHER (JOKER <-> REN AMAMIYA)
-    // =========================================================
-    let isPhantomMode = true;
-    function toggleIdentityMode() {
-      isPhantomMode = !isPhantomMode;
-      const nameTitle = document.getElementById('hero-name-title');
-      const aliasBadge = document.getElementById('hero-alias-badge');
-      const formIndicator = document.getElementById('formIndicator');
-      const bioText = document.getElementById('hero-bio-text');
-      const weaponText = document.getElementById('hero-weapon');
-      const captionText = document.getElementById('imageCaptionText');
-
-      if (isPhantomMode) {
-        nameTitle.textContent = 'JOKER';
-        aliasBadge.textContent = 'CODENAME: JOKER // LEADER OF PHANTOM THIEVES';
-        formIndicator.textContent = 'ACTIVE: METAVERSE ATTIRE';
-        formIndicator.style.backgroundColor = '#E60012';
-        weaponText.textContent = 'DAGGER & GUN';
-        captionText.textContent = 'PHANTOM THIEF LEADER';
-        bioText.innerHTML = 'Pemimpin dari <strong class="text-[#FFE600]">Phantom Thieves of Hearts</strong> sekaligus arsitek solusi digital berdaya dobrak tinggi. Tampak tenang dan penuh perhitungan di dunia nyata, namun berubah menjadi ahli strategi tak terhentikan begitu memasuki Metaverse untuk merombak sistem yang korup dan membangun pengalaman pengguna yang ikonik.';
-      } else {
-        nameTitle.textContent = 'REN AMAMIYA';
-        aliasBadge.textContent = 'SHUJIN ACADEMY // 2ND YEAR TRANSFER STUDENT';
-        formIndicator.textContent = 'ACTIVE: SHUJIN UNIFORM';
-        formIndicator.style.backgroundColor = '#1C1C1C';
-        weaponText.textContent = 'COFFEE & NOTEBOOK';
-        captionText.textContent = 'SHUJIN TRANSFER STUDENT';
-        bioText.innerHTML = 'Siswa pindahan tahun kedua di <strong class="text-[#FFE600]">Shujin Academy</strong> yang tinggal di loteng Café Leblanc, Yongen-Jaya. Di balik pembawaannya yang pendiam dan berkacamata, ia merancang strategi, meracik kopi spesial, dan mengasah keahlian teknis untuk menghadapi tantangan berikutnya.';
-      }
-    }
-
-    // =========================================================
-    // 3. SKILL CARDS DATA & FILTER
-    // =========================================================
-    const skillsData = [
-      { name: 'MEGIDOLAON UI', tech: 'React / Next.js / Tailwind', type: 'ALMIGHTY', power: 'SEVERE', desc: 'Membangun antarmuka web modern berkecepatan tinggi dengan animasi presisi dan responsivitas penuh.' },
-      { name: 'EIGAON ENGINE', tech: 'Node.js / Go / GraphQL', type: 'CURSE', power: 'HEAVY', desc: 'Arsitektur backend tangguh, skalabel, dan aman untuk memproses jutaan permintaan API.' },
-      { name: 'SINFUL SHELL AI', tech: 'Python / PyTorch / GNN', type: 'CURSE', power: 'COLOSSAL', desc: 'Pemodelan machine learning, sistem rekomendasi hybrid, dan analitik prediktif berbasis data.' },
-      { name: 'MATARUKAJIUX', tech: 'UI/UX Design / Figma', type: 'SUPPORT', power: 'PARTY BUFF', desc: 'Merancang sistem desain ikonik beridentitas kuat yang meningkatkan keterlibatan pengguna.' },
-      { name: 'REBEL VANGUARD', tech: 'TypeScript / State Mgmt', type: 'ALMIGHTY', power: 'HEAVY', desc: 'Kode terstruktur dengan type-safety ketat untuk meminimalkan bug pada skala produksi.' },
-      { name: 'HEAT RISER OPS', tech: 'Docker / CI-CD / Cloud', type: 'SUPPORT', power: 'ALL STATS ↑', desc: 'Otomatisasi deployment dan pemantauan infrastruktur cloud dengan keandalan tinggi.' }
-    ];
-
-    function renderSkills(filter = 'ALL') {
-      const grid = document.getElementById('skillsGrid');
-      grid.innerHTML = '';
-      const filtered = filter === 'ALL' ? skillsData : skillsData.filter(s => s.type === filter);
-      filtered.forEach(skill => {
-        const badgeColor = skill.type === 'ALMIGHTY' ? 'bg-[#FFE600] text-black' : (skill.type === 'CURSE' ? 'bg-[#E60012] text-white' : 'bg-white text-black');
-        const card = document.createElement('div');
-        card.className = 'bg-[#141414] border-3 border-white p-5 relative hover:border-[#FFE600] transition-all shadow-[6px_6px_0px_#E60012]';
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-3">
-            <span class="${badgeColor} font-['Archivo_Black'] text-[11px] px-2.5 py-0.5 uppercase">${skill.type}</span>
-            <span class="text-xs font-bold text-[#FFE600]">${skill.power}</span>
-          </div>
-          <h4 class="font-['Archivo_Black'] text-xl text-white uppercase">${skill.name}</h4>
-          <div class="text-xs font-bold text-[#E60012] uppercase mt-0.5 mb-3">${skill.tech}</div>
-          <p class="text-sm text-gray-300 leading-relaxed">${skill.desc}</p>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function filterSkills(category, btnEl) {
-      document.querySelectorAll('.skill-filter-btn').forEach(b => {
-        b.classList.remove('bg-[#E60012]', 'border-white');
-        b.classList.add('bg-[#1C1C1C]', 'border-white/40');
-      });
-      btnEl.classList.remove('bg-[#1C1C1C]', 'border-white/40');
-      btnEl.classList.add('bg-[#E60012]', 'border-white');
-      renderSkills(category);
-    }
-
-    renderSkills('ALL');
-
-    // =========================================================
-    // 4. MISSION MODAL DETAILS
-    // =========================================================
-    const missionsDetail = [
-      {
-        title: 'METAVERSE NAVIGATOR OS',
-        desc: 'Dashboard pemantauan dan eksplorasi topologi data real-time yang terinspirasi dari sistem navigasi Metaverse.',
-        points: ['Latensi pembaruan graf di bawah 50ms', 'Visualisasi node interaktif dengan filter multi-dimensi', 'Desain kontras tinggi untuk pembacaan cepat']
-      },
-      {
-        title: 'PHANTOM AFICIONADO NETWORK',
-        desc: 'Platform interaksi publik real-time dengan kalkulasi persentase dukungan secara langsung.',
-        points: ['Arsitektur WebSocket untuk sinkronisasi suara instan', 'Perlindungan anti-spam dan rate-limiting otomatis', 'Optimasi performa mobile-first']
-      },
-      {
-        title: 'VELVET COMPENDIUM AI',
-        desc: 'Sistem rekomendasi cerdas berbasis Graph Neural Networks & Matrix Factorization untuk mengatasi cold-start dan data sparsity.',
-        points: ['Peningkatan akurasi NDCG@10 sebesar 18.4%', 'Pipeline inferensi cepat menggunakan FastAPI', 'Evaluasi komprehensif berbasis metrik empiris']
-      }
-    ];
-
-    function openMissionModal(idx) {
-      const m = missionsDetail[idx];
-      document.getElementById('modalMissionTitle').textContent = m.title;
-      document.getElementById('modalMissionDesc').textContent = m.desc;
-      const ul = document.getElementById('modalMissionPoints');
-      ul.innerHTML = m.points.map(p => `<li>${p}</li>`).join('');
-      const modal = document.getElementById('missionModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeMissionModal() {
-      const modal = document.getElementById('missionModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================
-    // 5. CALLING CARD MODAL
-    // =========================================================
-    function triggerCallingCard() {
-      const overlay = document.getElementById('holdUpOverlay');
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-        const modal = document.getElementById('callingCardModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }, 850);
-    }
-
-    function closeCallingCard() {
-      const modal = document.getElementById('callingCardModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.getElementById('callingCardSentMsg').classList.add('hidden');
-    }
-
-    function submitCallingCard(e) {
-      e.preventDefault();
-      document.getElementById('callingCardSentMsg').classList.remove('hidden');
-      setTimeout(() => { closeCallingCard(); }, 1800);
-    }
-
-    function toggleMobileMenu() {
-      document.getElementById('mobileMenu').classList.toggle('hidden');
-    }
-    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
-  </script>
+  <script src="script.js"></script>
 </body>
 
 </html>
